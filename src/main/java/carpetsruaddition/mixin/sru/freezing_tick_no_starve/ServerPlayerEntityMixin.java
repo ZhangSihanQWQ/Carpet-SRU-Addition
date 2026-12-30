@@ -14,7 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ServerPlayerEntity.class)
 public abstract class ServerPlayerEntityMixin {
     @Inject(method = "damage", at = @At("HEAD"), cancellable = true)
+    //? if >=1.21.2 {
     private void carpetsruaddition$preventFrozenFakePlayerStarvation(ServerWorld world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    //? } else {
+    /*private void carpetsruaddition$preventFrozenFakePlayerStarvation(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        ServerWorld world = ((ServerPlayerEntity) (Object) this).getServerWorld();
+    *///? }
         if (CarpetSettings.freezingTickNoStarve
                 && world.getTickManager().isFrozen()
                 && source.isOf(DamageTypes.STARVE)

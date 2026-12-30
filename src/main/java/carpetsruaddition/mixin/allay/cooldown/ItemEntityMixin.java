@@ -4,8 +4,12 @@ import carpetsruaddition.allay.access.ISruItemEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
+//? if >=1.21.6 {
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+//? } else {
+/*import net.minecraft.nbt.NbtCompound;
+*///? }
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -57,15 +61,29 @@ public abstract class ItemEntityMixin implements ISruItemEntity {
         }
     }
 
+    //? if >=1.21.6 {
     @Inject(method = "writeCustomData", at = @At("TAIL"))
     private void carpetsruaddition$writeAllayThrowCooldown(WriteView view, CallbackInfo ci) {
+    //? } else {
+    /*@Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
+    private void carpetsruaddition$writeAllayThrowCooldown(NbtCompound view, CallbackInfo ci) {
+    *///? }
         if (this.sru$allayCooldown > 0) {
             view.putInt(SRU_ALLAY_COOLDOWN_KEY, this.sru$allayCooldown);
         }
     }
 
+    //? if >=1.21.6 {
     @Inject(method = "readCustomData", at = @At("TAIL"))
     private void carpetsruaddition$readAllayThrowCooldown(ReadView view, CallbackInfo ci) {
+    //? } else {
+    /*@Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
+    private void carpetsruaddition$readAllayThrowCooldown(NbtCompound view, CallbackInfo ci) {
+    *///? }
+        //? if >=1.21.5 {
         this.sru$allayCooldown = Math.max(0, view.getInt(SRU_ALLAY_COOLDOWN_KEY, 0));
+        //? } else {
+        /*this.sru$allayCooldown = Math.max(0, view.getInt(SRU_ALLAY_COOLDOWN_KEY));
+        *///? }
     }
 }

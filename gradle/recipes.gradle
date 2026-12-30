@@ -1,0 +1,27 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.apache.tools.ant.filters.StripLineBreaks
+
+// 1.21 and 1.21.1 use item/tag objects, including inside ingredient alternatives.
+if (stonecutter.current.version in ['1.21', '1.21.1']) {
+    def legacyEntry = { String id ->
+        id.startsWith('#') ? [tag: id.substring(1)] : [item: id]
+    }
+    def legacyIngredient = { ingredient ->
+        ingredient instanceof List ? ingredient.collect(legacyEntry) : legacyEntry(ingredient)
+    }
+
+    tasks.named('processResources') {
+        exclude 'data/carpetsruaddition/recipe/pale_oak_chest_boat.json'
+        filesMatching('data/carpetsruaddition/recipe/*.json') {
+            // Gradle's closure filter receives one line at a time.
+            filter(StripLineBreaks)
+            filter { line ->
+                def recipe = new JsonSlurper().parseText(line)
+                recipe.key?.replaceAll { symbol, ingredient -> legacyIngredient(ingredient) }
+                if (recipe.ingredients) recipe.ingredients = recipe.ingredients.collect(legacyIngredient)
+                JsonOutput.toJson(recipe)
+            }
+        }
+    }
+}

@@ -46,7 +46,11 @@ public final class SetCommand {
             return 0;
         }
 
+        //? if >=1.21.2 {
         EntityAttributeInstance scaleAttribute = player.getAttributeInstance(EntityAttributes.SCALE);
+        //? } else {
+        /*EntityAttributeInstance scaleAttribute = player.getAttributeInstance(EntityAttributes.GENERIC_SCALE);
+        *///? }
         if (scaleAttribute == null) {
             source.sendError(Text.literal("This player does not have the scale attribute."));
             return 0;

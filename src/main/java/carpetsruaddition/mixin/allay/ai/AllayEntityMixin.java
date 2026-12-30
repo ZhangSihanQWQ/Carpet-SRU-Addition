@@ -3,11 +3,12 @@ package carpetsruaddition.mixin.allay.ai;
 import carpetsruaddition.CarpetSettings;
 import carpetsruaddition.allay.access.AllaySleepAccess;
 import carpetsruaddition.allay.util.AllayItemComparison;
+import carpetsruaddition.compat.MinecraftCompat;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.storage.ReadView;
+import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Unique;
@@ -25,8 +26,12 @@ public abstract class AllayEntityMixin implements AllaySleepAccess {
         return this.carpetsruaddition$deepSleep;
     }
 
+    //? if >=1.21.6 {
     @Inject(method = "readCustomData", at = @At("RETURN"))
-    private void carpetsruaddition$onReadNbt(ReadView view, CallbackInfo ci) {
+    //? } else {
+    /*@Inject(method = "readCustomDataFromNbt", at = @At("RETURN"))
+    *///? }
+    private void carpetsruaddition$onReadNbt(CallbackInfo ci) {
         if (CarpetSettings.allayAiFreezeEnabled) {
             this.carpetsruaddition$updateLogic();
         }
@@ -48,11 +53,12 @@ public abstract class AllayEntityMixin implements AllaySleepAccess {
     @Unique
     private void carpetsruaddition$updateLogic() {
         AllayEntity self = (AllayEntity) (Object) this;
-        if (self.getEntityWorld() == null || self.getEntityWorld().isClient()) {
+        World world = MinecraftCompat.world(self);
+        if (world == null || world.isClient()) {
             return;
         }
 
-        PlayerEntity player = self.getEntityWorld().getClosestPlayer(self.getX(), self.getY(), self.getZ(), 64.0, false);
+        PlayerEntity player = world.getClosestPlayer(self.getX(), self.getY(), self.getZ(), 64.0, false);
         boolean hasNoteBlock = self.getBrain().hasMemoryModule(MemoryModuleType.LIKED_NOTEBLOCK);
 
         if ((player == null || !self.canSee(player)) && !hasNoteBlock) {
