@@ -19,7 +19,7 @@ Minecraft 1.21 and 1.21.1 use the old ingredient format and omit the pale oak ch
 
 ### Example server setup for 26.1.2
 
-1. Set up a Minecraft 26.1.2 server with Java 25 and [Fabric Loader](https://fabricmc.net/use/server/) 0.20.1.
+1. Set up a Minecraft 26.1.2 server with Java 25 and [Fabric Loader](https://fabricmc.net/use/server/) 0.20.1. The minimum Loader version for the 26.1 series is 0.18.6 for Java 25 Mixin support.
 2. With the server stopped, put [Fabric API 0.155.5+26.1.2](https://modrinth.com/mod/fabric-api/version/eWibLX0f), [Carpet 26.1](https://modrinth.com/mod/carpet/version/ygtmLbO3) and `Carpet-SRU-Addition-mc26.1.2-<mod version>.jar` in the server's `mods/` directory.
 3. Start the server and run `/carpet` as an operator to view the rules.
 

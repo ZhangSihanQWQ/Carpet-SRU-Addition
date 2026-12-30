@@ -19,7 +19,7 @@ Carpet SRU Addition 是一个基于 Fabric 的 [Carpet](https://github.com/gnemb
 
 ### 26.1.2 服务器安装示例
 
-1. 使用 Java 25 和 [Fabric Loader](https://fabricmc.net/use/server/) 0.20.1 搭建 Minecraft 26.1.2 服务器。
+1. 使用 Java 25 和 [Fabric Loader](https://fabricmc.net/use/server/) 0.20.1 搭建 Minecraft 26.1.2 服务器。26.1 系列至少需要 Loader 0.18.6 才能支持 Java 25 的 Mixin 兼容级别。
 2. 在服务器关闭时，将 [Fabric API 0.155.5+26.1.2](https://modrinth.com/mod/fabric-api/version/eWibLX0f)、[Carpet 26.1](https://modrinth.com/mod/carpet/version/ygtmLbO3) 和 `Carpet-SRU-Addition-mc26.1.2-<模组版本>.jar` 放入服务器的 `mods/` 目录。
 3. 启动服务器，以管理员身份执行 `/carpet` 查看规则。
 
