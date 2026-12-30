@@ -1,8 +1,11 @@
 {
-  "required": false,
+  "required": true,
   "package": "carpetsruaddition.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "compatibilityLevel": "JAVA_${java}",
+  "mixins": [
+    "sru.recipe.RecipeCacheMixin",
+    "sru.recipe.RecipeCommandMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

@@ -1,7 +1,6 @@
 package carpetsruaddition.tnt;
 
 import carpetsruaddition.CarpetSettings;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -189,6 +188,3 @@ public class LimitedYawManager {
         }
     }
 }
-
-
-

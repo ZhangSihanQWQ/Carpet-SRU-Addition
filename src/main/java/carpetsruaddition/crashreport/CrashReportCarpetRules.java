@@ -8,8 +8,11 @@ import carpet.settings.ParsedRule;
 import carpetsruaddition.CarpetSettings;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
+//? if >=26.1 {
+/*import net.minecraft.CrashReport;
+*///? } else {
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportSection;
+//? }
 
 import java.lang.reflect.Field;
 import java.nio.file.Path;
@@ -94,8 +97,11 @@ public final class CrashReportCarpetRules {
         }
 
         try {
-            CrashReportSection section = report.addElement("Carpet Rules");
-            section.add("Modified rules", reportForCrash());
+            //? if >=26.1 {
+            /*report.addCategory("Carpet Rules").setDetail("Modified rules", reportForCrash());
+            *///? } else {
+            report.addElement("Carpet Rules").add("Modified rules", reportForCrash());
+            //? }
         } catch (Throwable ignored) {
         }
     }
