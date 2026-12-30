@@ -6,12 +6,22 @@ import carpet.api.settings.CarpetRule;
 import carpet.api.settings.RuleHelper;
 import carpet.api.settings.SettingsManager;
 import carpet.utils.Translations;
-import net.minecraft.network.packet.s2c.play.PlayerListHeaderS2CPacket;
 import net.minecraft.server.MinecraftServer;
+//? if >=26.1 {
+/*import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.protocol.game.ClientboundTabListPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
+*///? } else {
+import net.minecraft.network.packet.s2c.play.PlayerListHeaderS2CPacket;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.WorldSavePath;
+//? }
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -32,26 +42,34 @@ public final class RuleLoggerManager {
     }
 
     public static void refreshAll() {
-        refreshAllNow();
-    }
-
-    private static void refreshAllNow() {
         MinecraftServer server = CarpetServer.minecraft_server;
         if (server == null) {
             return;
         }
+        //? if >=26.1 {
+        /*for (var player : server.getPlayerList().getPlayers()) {
+        *///? } else {
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+        //? }
             refreshPlayer(player);
         }
     }
 
+    //? if >=26.1 {
+    /*public static void refreshPlayer(ServerPlayer player) {
+    *///? } else {
     public static void refreshPlayer(ServerPlayerEntity player) {
+    //? }
         if (player == null) {
             return;
         }
+        Set<String> subscribedRules = RuleSubscriptionStore.get(RuleLogger.playerId(player));
+        if (subscribedRules.isEmpty()) {
+            return;
+        }
 
-        List<Text> lines = new ArrayList<>();
-        Set<String> subscribedRules = RuleSubscriptionStore.get(player);
+        var footer = emptyFooter();
+        boolean first = true;
         Map<String, CarpetRule<?>> rules = collectRules();
         for (String ruleName : subscribedRules) {
             CarpetRule<?> rule = rules.get(ruleName);
@@ -71,43 +89,63 @@ public final class RuleLoggerManager {
             } catch (Throwable throwable) {
                 defaultValue = false;
             }
-            boolean configuredValue = isConfiguredValue(rule);
-            Text valueText = Text.literal(value);
-            if (defaultValue) {
-                valueText = valueText.copy().formatted(Formatting.GREEN);
-            } else {
-                valueText = valueText.copy().formatted(Formatting.YELLOW);
+            if (!first) {
+                footer.append("\n");
             }
-            if (!configuredValue) {
-                valueText = valueText.copy().formatted(Formatting.UNDERLINE, Formatting.ITALIC);
-            }
-            if (defaultValue) {
-                valueText = valueText.copy().append(Text.literal(" (default)").formatted(Formatting.GREEN));
-            }
-            lines.add(Text.literal(translatedName + "（" + rule.name() + "）：").append(valueText));
+            first = false;
+            footer.append(translatedName + "（" + rule.name() + "）：");
+            footer.append(formatValue(value, defaultValue, isConfiguredValue(rule)));
         }
-
-        sendFooter(player, lines);
+        sendFooter(player, footer);
     }
 
-    private static void sendFooter(ServerPlayerEntity player, List<Text> lines) {
-        PlayerListHeaderS2CPacket packet = new PlayerListHeaderS2CPacket(Text.empty(), joinLines(lines));
-        player.networkHandler.sendPacket(packet);
+    //? if >=26.1 {
+    /*static void clearFooter(ServerPlayer player) {
+    *///? } else {
+    static void clearFooter(ServerPlayerEntity player) {
+    //? }
+        sendFooter(player, emptyFooter());
     }
 
-    private static Text joinLines(List<Text> lines) {
-        if (lines.isEmpty()) {
-            return Text.empty();
+    //? if >=26.1 {
+    /*private static MutableComponent emptyFooter() {
+        return Component.empty();
+    }
+
+    private static Component formatValue(String value, boolean defaultValue, boolean configuredValue) {
+        var result = Component.literal(value).withStyle(defaultValue ? ChatFormatting.GREEN : ChatFormatting.YELLOW);
+        if (!configuredValue) {
+            result.withStyle(ChatFormatting.UNDERLINE, ChatFormatting.ITALIC);
         }
-        Text result = Text.empty();
-        for (int i = 0; i < lines.size(); i++) {
-            if (i > 0) {
-                result = result.copy().append("\n");
-            }
-            result = result.copy().append(lines.get(i));
+        if (defaultValue) {
+            result.append(Component.literal(" (default)").withStyle(ChatFormatting.GREEN));
         }
         return result;
     }
+
+    private static void sendFooter(ServerPlayer player, Component footer) {
+        player.connection.send(new ClientboundTabListPacket(Component.empty(), footer));
+    }
+    *///? } else {
+    private static MutableText emptyFooter() {
+        return Text.empty();
+    }
+
+    private static Text formatValue(String value, boolean defaultValue, boolean configuredValue) {
+        var result = Text.literal(value).formatted(defaultValue ? Formatting.GREEN : Formatting.YELLOW);
+        if (!configuredValue) {
+            result.formatted(Formatting.UNDERLINE, Formatting.ITALIC);
+        }
+        if (defaultValue) {
+            result.append(Text.literal(" (default)").formatted(Formatting.GREEN));
+        }
+        return result;
+    }
+
+    private static void sendFooter(ServerPlayerEntity player, Text footer) {
+        player.networkHandler.sendPacket(new PlayerListHeaderS2CPacket(Text.empty(), footer));
+    }
+    //? }
 
     private static String chineseRuleName(String ruleName) {
         String key = "carpet.rule." + ruleName + ".name";
@@ -131,7 +169,11 @@ public final class RuleLoggerManager {
             if (server == null || manager == null) {
                 return false;
             }
+            //? if >=26.1 {
+            /*Path file = server.getWorldPath(LevelResource.ROOT).resolve(manager.identifier() + ".conf");
+            *///? } else {
             Path file = server.getSavePath(WorldSavePath.ROOT).resolve(manager.identifier() + ".conf");
+            //? }
             if (!Files.isRegularFile(file)) {
                 return false;
             }

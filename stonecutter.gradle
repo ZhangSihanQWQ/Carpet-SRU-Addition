@@ -1,5 +1,6 @@
 plugins {
     id 'dev.kikugie.stonecutter'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
     id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
 }
 
@@ -17,5 +18,7 @@ tasks.register('build', Sync) {
     dependsOn subprojects.collect { "${it.path}:build" }
     into releaseDirectory
     duplicatesStrategy = DuplicatesStrategy.FAIL
-    from subprojects.collect { child -> child.tasks.named { it == 'remapJar' } }
+    from subprojects.collect { child ->
+        child.tasks.named { it == (child.name.startsWith('1.') ? 'remapJar' : 'jar') }
+    }
 }

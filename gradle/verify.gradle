@@ -1,32 +1,54 @@
 import groovy.json.JsonSlurper
-import java.util.zip.ZipFile
+import java.util.jar.JarFile
 
 def minecraftVersion = stonecutter.current.version
 def modVersion = project.mod_version
 def carpetVersion = project.carpet_version
+def loaderMinimum = project.loader_minimum
 def recipePath = 'data/carpetsruaddition/recipe/'
 def recipeSources = rootProject.fileTree("src/main/resources/${recipePath}") { include '*.json' }
-def releaseJar = tasks.named('remapJar').flatMap { it.archiveFile }
+def modern = stonecutter.current.parsed.matches('>=26.1')
+def releaseJar = tasks.named(modern ? 'jar' : 'remapJar').flatMap { it.archiveFile }
 def verifyModJar = tasks.register('verifyModJar') {
     group = 'verification'
-    description = 'Check the remapped mod metadata, mixins and version-specific recipes.'
+    description = 'Check the packaged mod metadata, mixins and version-specific recipes.'
     inputs.file(releaseJar)
     inputs.files(recipeSources)
     doLast {
         def file = releaseJar.get().asFile
-        new ZipFile(file).withCloseable { jar ->
+        new JarFile(file).withCloseable { jar ->
             def json = { path ->
                 jar.getInputStream(jar.getEntry(path)).withCloseable { new JsonSlurper().parse(it) }
             }
             def mod = json('fabric.mod.json')
+            def manifest = jar.manifest.mainAttributes
+            assert manifest.getValue('Fabric-Minecraft-Version') == minecraftVersion
+            assert manifest.getValue('Fabric-Mapping-Namespace') == (modern ? 'official' : 'intermediary')
             assert mod.version == modVersion
+            assert mod.depends.fabricloader == ">=${loaderMinimum}"
             assert mod.depends.minecraft == minecraftVersion
+            assert mod.depends.java == (modern ? '>=25' : '>=21')
             assert mod.depends.carpet == ">=${carpetVersion}"
             assert file.name == "Carpet-SRU-Addition-mc${minecraftVersion}-${mod.version}.jar"
+            def registeredMixins = [] as Set
             mod.mixins.each { path ->
                 def config = json(path)
+                assert config.compatibilityLevel == (modern ? 'JAVA_25' : 'JAVA_21')
                 (config.mixins + (config.client ?: [])).each { mixin ->
-                    assert jar.getEntry((config.package + '.' + mixin).replace('.', '/') + '.class')
+                    def entry = (config.package + '.' + mixin).replace('.', '/') + '.class'
+                    assert jar.getEntry(entry)
+                    assert registeredMixins.add(entry)
+                }
+            }
+
+            def classes = jar.entries().findAll { it.name.endsWith('.class') }
+            def packagedMixins = classes*.name.findAll { it.endsWith('Mixin.class') } as Set
+            assert packagedMixins == registeredMixins
+            classes.each { entry ->
+                jar.getInputStream(entry).withCloseable { stream ->
+                    def input = new DataInputStream(stream)
+                    input.skipNBytes(6) // magic number and minor version
+                    assert input.readUnsignedShort() == (modern ? 69 : 65)
                 }
             }
 

@@ -1,9 +1,19 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.apache.tools.ant.filters.StripLineBreaks
+
 plugins {
-    id 'net.fabricmc.fabric-loom-remap'
     id 'maven-publish'
 }
 
 def minecraftVersion = stonecutter.current.version
+def modern = stonecutter.current.parsed.matches('>=26.1')
+def javaRelease = modern ? 25 : 21
+apply plugin: modern ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
+
+// Stonecutter also processes these source directories for each Minecraft version.
+sourceSets.main.java.srcDir(modern ? 'src/main/mojang' : 'src/main/yarn')
+
 version = project.mod_version
 group = project.maven_group
 base.archivesName = "Carpet-SRU-Addition-mc${minecraftVersion}"
@@ -23,27 +33,43 @@ fabricApi {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraftVersion}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-    modImplementation "maven.modrinth:carpet:${project.carpet_version}"
+    if (!modern) {
+        mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    }
+    def mods = modern ? 'implementation' : 'modImplementation'
+    add(mods, "net.fabricmc:fabric-loader:${project.loader_version}")
+    add(mods, "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}")
+    add(mods, "maven.modrinth:carpet:${project.carpet_version}")
 }
 
 apply from: rootProject.file('gradle/recipes.gradle')
 processResources {
-    def metadata = [version: project.version, minecraft: minecraftVersion, carpet: project.carpet_version]
+    def metadata = [version: project.version, minecraft: minecraftVersion, carpet: project.carpet_version,
+                    java: javaRelease, loader: project.loader_minimum]
     inputs.properties(metadata)
-    filesMatching('fabric.mod.json') { expand(metadata) }
+    filesMatching(['fabric.mod.json', '*.mixins.json']) { expand(metadata) }
+    if (!modern) {
+        // Only 26.x needs separate hooks for the crafter cache and /recipe.
+        exclude 'carpet-sru-addition.compat.mixins.json'
+        filesMatching('fabric.mod.json') {
+            filter(StripLineBreaks)
+            filter { line ->
+                def mod = new JsonSlurper().parseText(line)
+                mod.mixins.remove('carpet-sru-addition.compat.mixins.json')
+                JsonOutput.toJson(mod)
+            }
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 21
+    options.release = javaRelease
 }
 
 java {
     withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.toVersion(javaRelease)
+    targetCompatibility = JavaVersion.toVersion(javaRelease)
 }
 
 jar {

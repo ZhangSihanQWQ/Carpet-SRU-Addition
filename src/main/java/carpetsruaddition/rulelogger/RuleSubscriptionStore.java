@@ -1,8 +1,5 @@
 package carpetsruaddition.rulelogger;
 
-import carpet.CarpetServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -14,15 +11,15 @@ public final class RuleSubscriptionStore {
     private RuleSubscriptionStore() {
     }
 
-    public static Set<String> get(ServerPlayerEntity player) {
-        if (player == null) {
+    public static Set<String> get(UUID playerId) {
+        if (playerId == null) {
             return Set.of();
         }
-        return SUBSCRIPTIONS.getOrDefault(player.getUuid(), Set.of());
+        return SUBSCRIPTIONS.getOrDefault(playerId, Set.of());
     }
 
-    public static boolean toggle(ServerPlayerEntity player, String ruleName) {
-        Set<String> rules = SUBSCRIPTIONS.computeIfAbsent(player.getUuid(), ignored -> ConcurrentHashMap.newKeySet());
+    public static boolean toggle(UUID playerId, String ruleName) {
+        Set<String> rules = SUBSCRIPTIONS.computeIfAbsent(playerId, ignored -> ConcurrentHashMap.newKeySet());
         boolean subscribed;
         if (rules.add(ruleName)) {
             subscribed = true;
@@ -31,26 +28,18 @@ public final class RuleSubscriptionStore {
             subscribed = false;
         }
         if (rules.isEmpty()) {
-            SUBSCRIPTIONS.remove(player.getUuid());
+            SUBSCRIPTIONS.remove(playerId);
         }
         return subscribed;
     }
 
-    public static void add(String playerName, String ruleName) {
-        ServerPlayerEntity player = CarpetServer.minecraft_server == null
-            ? null
-            : CarpetServer.minecraft_server.getPlayerManager().getPlayer(playerName);
-        if (player != null) {
-            SUBSCRIPTIONS.computeIfAbsent(player.getUuid(), ignored -> ConcurrentHashMap.newKeySet()).add(ruleName);
+    public static void add(UUID playerId, String ruleName) {
+        if (ruleName != null) {
+            SUBSCRIPTIONS.computeIfAbsent(playerId, ignored -> ConcurrentHashMap.newKeySet()).add(ruleName);
         }
     }
 
-    public static void clear(String playerName) {
-        ServerPlayerEntity player = CarpetServer.minecraft_server == null
-            ? null
-            : CarpetServer.minecraft_server.getPlayerManager().getPlayer(playerName);
-        if (player != null) {
-            SUBSCRIPTIONS.remove(player.getUuid());
-        }
+    public static void clear(UUID playerId) {
+        SUBSCRIPTIONS.remove(playerId);
     }
 }

@@ -13,8 +13,13 @@ import carpetsruaddition.command.RuleLoggerCommand;
 import carpetsruaddition.rulelogger.RuleLogger;
 import carpetsruaddition.rulelogger.RuleLoggerManager;
 import com.mojang.brigadier.CommandDispatcher;
+//? if >=26.1 {
+/*import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandSourceStack;
+*///? } else {
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.server.command.ServerCommandSource;
+//? }
 
 import java.util.HashMap;
 import java.util.Map;
@@ -34,7 +39,11 @@ public class CarpetSRUAdditionExtension implements CarpetExtension {
     }
 
     @Override
+    //? if >=26.1 {
+    /*public void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
+    *///? } else {
     public void registerCommands(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandBuildContext) {
+    //? }
         SRURecipeCommand.register(dispatcher);
         LimitTntRandomMomentumCommand.register(dispatcher);
         HatCommand.register(dispatcher);
