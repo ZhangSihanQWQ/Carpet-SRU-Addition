@@ -9,7 +9,7 @@
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
+		"sources": "https://github.com/ZhangSihanQWQ/Carpet-SRU-Addition"
 	},
 	"license": "MIT",
 	"icon": "assets/carpet-sru-addition/lang/icon.png",
@@ -28,7 +28,8 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.19.0",
-		"minecraft": "~1.21.11",
+		"minecraft": "${minecraft}",
+		"carpet": ">=${carpet}",
 		"java": ">=21",
 		"fabric-api": "*"
 	}

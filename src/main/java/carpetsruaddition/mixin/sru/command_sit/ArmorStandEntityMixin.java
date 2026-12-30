@@ -5,8 +5,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ArmorStandEntity;
+//? if >=1.21.6 {
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
+//? } else {
+/*import net.minecraft.nbt.NbtCompound;
+*///? }
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -48,16 +52,30 @@ public abstract class ArmorStandEntityMixin extends LivingEntity implements SitE
         super.removePassenger(passenger);
     }
 
+    //? if >=1.21.6 {
     @Inject(method = "writeCustomData", at = @At("RETURN"))
     private void carpetsruaddition$writeSitEntity(WriteView view, CallbackInfo ci) {
+    //? } else {
+    /*@Inject(method = "writeCustomDataToNbt", at = @At("RETURN"))
+    private void carpetsruaddition$writeSitEntity(NbtCompound view, CallbackInfo ci) {
+    *///? }
         if (this.sru$sitEntity) {
             view.putBoolean("SitEntity", true);
         }
     }
 
+    //? if >=1.21.6 {
     @Inject(method = "readCustomData", at = @At("RETURN"))
     private void carpetsruaddition$readSitEntity(ReadView view, CallbackInfo ci) {
+    //? } else {
+    /*@Inject(method = "readCustomDataFromNbt", at = @At("RETURN"))
+    private void carpetsruaddition$readSitEntity(NbtCompound view, CallbackInfo ci) {
+    *///? }
+        //? if >=1.21.5 {
         if (view.getBoolean("SitEntity", false)) {
+        //? } else {
+        /*if (view.getBoolean("SitEntity")) {
+        *///? }
             this.sru$setSitEntity(true);
         }
     }

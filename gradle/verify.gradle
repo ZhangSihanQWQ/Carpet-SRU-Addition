@@ -1,0 +1,55 @@
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+
+def minecraftVersion = stonecutter.current.version
+def modVersion = project.mod_version
+def carpetVersion = project.carpet_version
+def recipePath = 'data/carpetsruaddition/recipe/'
+def recipeSources = rootProject.fileTree("src/main/resources/${recipePath}") { include '*.json' }
+def releaseJar = tasks.named('remapJar').flatMap { it.archiveFile }
+def verifyModJar = tasks.register('verifyModJar') {
+    group = 'verification'
+    description = 'Check the remapped mod metadata, mixins and version-specific recipes.'
+    inputs.file(releaseJar)
+    inputs.files(recipeSources)
+    doLast {
+        def file = releaseJar.get().asFile
+        new ZipFile(file).withCloseable { jar ->
+            def json = { path ->
+                jar.getInputStream(jar.getEntry(path)).withCloseable { new JsonSlurper().parse(it) }
+            }
+            def mod = json('fabric.mod.json')
+            assert mod.version == modVersion
+            assert mod.depends.minecraft == minecraftVersion
+            assert mod.depends.carpet == ">=${carpetVersion}"
+            assert file.name == "Carpet-SRU-Addition-mc${minecraftVersion}-${mod.version}.jar"
+            mod.mixins.each { path ->
+                def config = json(path)
+                (config.mixins + (config.client ?: [])).each { mixin ->
+                    assert jar.getEntry((config.package + '.' + mixin).replace('.', '/') + '.class')
+                }
+            }
+
+            def legacy = minecraftVersion in ['1.21', '1.21.1']
+            def expected = recipeSources.files.collect { recipePath + it.name } as Set
+            if (legacy) expected.remove(recipePath + 'pale_oak_chest_boat.json')
+            def packaged = jar.entries().findAll {
+                it.name.startsWith(recipePath) && it.name.endsWith('.json')
+            }.collect { it.name } as Set
+            assert packaged == expected
+            packaged.each { path ->
+                def recipe = json(path)
+                def ingredients = recipe.key ? recipe.key.values() : recipe.ingredients
+                ingredients.flatten().each { ingredient ->
+                    if (legacy) {
+                        assert ingredient instanceof Map && (ingredient.item || ingredient.tag)
+                    } else {
+                        assert ingredient instanceof String
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.named('check') { dependsOn verifyModJar }

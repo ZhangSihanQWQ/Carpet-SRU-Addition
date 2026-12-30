@@ -2,6 +2,7 @@ package carpetsruaddition.command;
 
 import carpet.utils.CommandHelper;
 import carpetsruaddition.CarpetSettings;
+import carpetsruaddition.compat.MinecraftCompat;
 import carpetsruaddition.sit.access.SitEntity;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.entity.decoration.ArmorStandEntity;
@@ -26,7 +27,7 @@ public final class SitCommand {
             return 0;
         }
 
-        ServerWorld world = player.getEntityWorld();
+        ServerWorld world = MinecraftCompat.serverWorld(player);
         ArmorStandEntity armorStandEntity = new ArmorStandEntity(world, player.getX(), player.getY() - 0.16, player.getZ());
 
         ((SitEntity) armorStandEntity).sru$setSitEntity(true);

@@ -1,0 +1,21 @@
+plugins {
+    id 'dev.kikugie.stonecutter'
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+}
+
+stonecutter.active '1.21.11'
+
+def releaseDirectory = layout.buildDirectory.dir('release')
+tasks.register('clean', Delete) {
+    group = 'build'
+    delete releaseDirectory
+}
+
+tasks.register('build', Sync) {
+    group = 'build'
+    description = 'Build all Minecraft versions and collect the installable JARs.'
+    dependsOn subprojects.collect { "${it.path}:build" }
+    into releaseDirectory
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    from subprojects.collect { child -> child.tasks.named { it == 'remapJar' } }
+}

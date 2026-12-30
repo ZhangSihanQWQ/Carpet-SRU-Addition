@@ -5,7 +5,6 @@ import carpetsruaddition.allay.access.ISruItemEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.brain.task.TargetUtil;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Vec3d;
@@ -14,7 +13,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(TargetUtil.class)
+//? if >=1.21.2 {
+@Mixin(net.minecraft.entity.ai.brain.task.TargetUtil.class)
+//? } else {
+/*@Mixin(net.minecraft.entity.ai.brain.task.LookTargetUtil.class)
+*///? }
 public abstract class TargetUtilMixin {
     @Redirect(
             method = "give(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/math/Vec3d;F)V",

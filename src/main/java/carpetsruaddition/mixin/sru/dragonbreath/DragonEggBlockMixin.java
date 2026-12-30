@@ -12,7 +12,9 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+//? if >=1.21.9 {
 import net.minecraft.particle.DragonBreathParticleEffect;
+//? }
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -56,7 +58,11 @@ public abstract class DragonEggBlockMixin extends Block {
             ItemStack dragonBreath = main.isOf(Items.DRAGON_BREATH) ? main : off;
             AreaEffectCloudEntity cloud = new AreaEffectCloudEntity(world, pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
             cloud.setOwner(player);
+            //? if >=1.21.9 {
             cloud.setParticleType(DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0F));
+            //? } else {
+            /*cloud.setParticleType(ParticleTypes.DRAGON_BREATH);
+            *///? }
             cloud.setRadius(3.0F);
             cloud.setDuration(600);
             cloud.setRadiusGrowth((7.0F - cloud.getRadius()) / (float) cloud.getDuration());
@@ -70,6 +76,10 @@ public abstract class DragonEggBlockMixin extends Block {
             dragonBreath.decrementUnlessCreative(1, player);
         }
 
+        //? if >=1.21.2 {
         cir.setReturnValue(world.isClient() ? ActionResult.SUCCESS : ActionResult.SUCCESS_SERVER);
+        //? } else {
+        /*cir.setReturnValue(ActionResult.success(world.isClient()));
+        *///? }
     }
 }

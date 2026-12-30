@@ -1,6 +1,7 @@
 package carpetsruaddition.mixin.sru.dragonbreath;
 
 import carpetsruaddition.CarpetSettings;
+import carpetsruaddition.compat.MinecraftCompat;
 import carpetsruaddition.dragonbreath.access.DragonBreathCloudAccess;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.item.GlassBottleItem;
@@ -19,10 +20,12 @@ public class GlassBottleItemMixin {
     )
     private Predicate<AreaEffectCloudEntity> carpetsruaddition$modifyPredicate(Predicate<AreaEffectCloudEntity> original) {
         return entity -> {
-            if (!CarpetSettings.renewableDragonBreath || entity.getEntityWorld().isClient()) {
-                return original.test(entity);
+            if (entity == null) {
+                return false;
             }
-            return original.test(entity) || ((DragonBreathCloudAccess) entity).carpetsruaddition$isDragonBreathCloud();
+            return original.test(entity) || (CarpetSettings.renewableDragonBreath
+                    && !MinecraftCompat.world(entity).isClient()
+                    && ((DragonBreathCloudAccess) entity).carpetsruaddition$isDragonBreathCloud());
         };
     }
 }

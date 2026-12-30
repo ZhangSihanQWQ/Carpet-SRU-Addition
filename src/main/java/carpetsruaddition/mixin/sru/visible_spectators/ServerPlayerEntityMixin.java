@@ -15,9 +15,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayerEntity.class)
 public abstract class ServerPlayerEntityMixin extends PlayerEntity {
+    //? if >=1.21.6 {
     public ServerPlayerEntityMixin(World world, GameProfile profile) {
         super(world, profile);
     }
+    //? } else {
+    /*public ServerPlayerEntityMixin(World world, net.minecraft.util.math.BlockPos pos, float yaw, GameProfile profile) {
+        super(world, pos, yaw, profile);
+    }
+    *///? }
 
     @Shadow
     public abstract Entity getCameraEntity();
